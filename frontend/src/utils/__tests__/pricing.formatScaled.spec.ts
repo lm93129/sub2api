@@ -22,4 +22,9 @@ describe('formatScaled', () => {
   ])('retains ordinary pricing and padding for %s', (value, scale, digits, expected) => {
     expect(formatScaled(value, scale, digits)).toBe(expected)
   })
+
+  it('replaces the default currency symbol when one is given', () => {
+    expect(formatScaled(3e-6, 1_000_000, 2, '¥')).toBe('¥3.00')
+    expect(formatScaled(null, 1_000_000, 2, '¥')).toBe('-')
+  })
 })
