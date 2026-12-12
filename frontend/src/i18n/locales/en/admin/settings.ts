@@ -680,6 +680,10 @@ export default {
         siteSubtitle: 'Site Subtitle',
         siteSubtitlePlaceholder: 'Subscription to API Conversion Platform',
         siteSubtitleHint: 'Displayed on login and register pages',
+        displayCurrencySymbol: 'Display Currency Symbol',
+        displayCurrencySymbolPlaceholder: '$',
+        displayCurrencySymbolHint:
+          'Prefix used for balance, quota, and spend amounts. Up to 8 characters; leave empty to fall back to $. Display only — no currency conversion is applied, and payment amounts keep their order currency.',
         apiBaseUrl: 'API Base URL',
         apiBaseUrlPlaceholder: 'https://api.example.com',
         apiBaseUrlHint:

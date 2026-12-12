@@ -13,6 +13,7 @@ import {
   type ReleaseInfo
 } from '@/api/admin/system'
 import { getPublicSettings as fetchPublicSettingsAPI } from '@/api/auth'
+import { setDisplayCurrencySymbol } from '@/utils/currencyDisplay'
 
 export const useAppStore = defineStore('app', () => {
   // ==================== State ====================
@@ -300,6 +301,7 @@ export const useAppStore = defineStore('app', () => {
     contactInfo.value = config.contact_info || ''
     apiBaseUrl.value = config.api_base_url || ''
     docUrl.value = config.doc_url || ''
+    setDisplayCurrencySymbol(config.display_currency_symbol)
     publicSettingsLoaded.value = true
   }
 

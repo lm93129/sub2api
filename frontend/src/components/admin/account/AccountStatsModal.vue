@@ -499,6 +499,7 @@ import EndpointDistributionChart from '@/components/charts/EndpointDistributionC
 import Icon from '@/components/icons/Icon.vue'
 import { adminAPI } from '@/api/admin'
 import type { Account, AccountUsageStatsResponse } from '@/types'
+import { displayCurrencySymbol } from '@/utils/currencyDisplay'
 
 ChartJS.register(
   CategoryScale,
@@ -652,7 +653,7 @@ const lineChartOptions = computed(() => ({
         font: {
           size: 10
         },
-        callback: (value: string | number) => '$' + formatCost(Number(value))
+        callback: (value: string | number) => displayCurrencySymbol.value + formatCost(Number(value))
       },
       title: {
         display: true,

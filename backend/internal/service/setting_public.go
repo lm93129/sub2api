@@ -14,6 +14,27 @@ import (
 	"github.com/Wei-Shaw/sub2api/internal/pkg/timezone"
 )
 
+const (
+	// DefaultDisplayCurrencySymbol 是余额/额度等以美元记账的金额在界面上默认展示的符号。
+	DefaultDisplayCurrencySymbol = "$"
+	// displayCurrencySymbolMaxRunes 限制后台可填写的符号长度，避免超长文本撑坏金额排版。
+	displayCurrencySymbolMaxRunes = 8
+)
+
+// normalizeDisplayCurrencySymbol 归一化后台保存的展示货币符号：空值回退默认符号，
+// 超长内容截断到 displayCurrencySymbolMaxRunes 个字符。
+func normalizeDisplayCurrencySymbol(raw string) string {
+	trimmed := strings.TrimSpace(raw)
+	if trimmed == "" {
+		return DefaultDisplayCurrencySymbol
+	}
+	runes := []rune(trimmed)
+	if len(runes) > displayCurrencySymbolMaxRunes {
+		runes = runes[:displayCurrencySymbolMaxRunes]
+	}
+	return string(runes)
+}
+
 func normalizeLoginAgreementMode(raw string) string {
 	switch strings.ToLower(strings.TrimSpace(raw)) {
 	case "checkbox":
@@ -183,6 +204,7 @@ func (s *SettingService) GetPublicSettings(ctx context.Context) (*PublicSettings
 		SettingKeySiteName,
 		SettingKeySiteLogo,
 		SettingKeySiteSubtitle,
+		SettingKeyDisplayCurrencySymbol,
 		SettingKeyAPIBaseURL,
 		SettingKeyContactInfo,
 		SettingKeyDocURL,
@@ -327,6 +349,7 @@ func (s *SettingService) GetPublicSettings(ctx context.Context) (*PublicSettings
 		SiteName:                            s.getStringOrDefault(settings, SettingKeySiteName, "Sub2API"),
 		SiteLogo:                            settings[SettingKeySiteLogo],
 		SiteSubtitle:                        s.getStringOrDefault(settings, SettingKeySiteSubtitle, "Subscription to API Conversion Platform"),
+		DisplayCurrencySymbol:               normalizeDisplayCurrencySymbol(settings[SettingKeyDisplayCurrencySymbol]),
 		APIBaseURL:                          settings[SettingKeyAPIBaseURL],
 		ContactInfo:                         settings[SettingKeyContactInfo],
 		DocURL:                              settings[SettingKeyDocURL],
@@ -587,6 +610,7 @@ type PublicSettingsInjectionPayload struct {
 	SiteName                            string                   `json:"site_name"`
 	SiteLogo                            string                   `json:"site_logo"`
 	SiteSubtitle                        string                   `json:"site_subtitle"`
+	DisplayCurrencySymbol               string                   `json:"display_currency_symbol"`
 	APIBaseURL                          string                   `json:"api_base_url"`
 	ContactInfo                         string                   `json:"contact_info"`
 	DocURL                              string                   `json:"doc_url"`
@@ -682,6 +706,7 @@ func (s *SettingService) GetPublicSettingsForInjection(ctx context.Context) (any
 		SiteName:                            settings.SiteName,
 		SiteLogo:                            settings.SiteLogo,
 		SiteSubtitle:                        settings.SiteSubtitle,
+		DisplayCurrencySymbol:               settings.DisplayCurrencySymbol,
 		APIBaseURL:                          settings.APIBaseURL,
 		ContactInfo:                         settings.ContactInfo,
 		DocURL:                              settings.DocURL,

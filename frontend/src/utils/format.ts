@@ -4,6 +4,7 @@
  */
 
 import { i18n, getLocale } from '@/i18n'
+import { displayCurrencySymbol } from './currencyDisplay'
 
 /**
  * 格式化相对时间
@@ -53,25 +54,19 @@ export function formatNumber(num: number | null | undefined): string {
 }
 
 /**
- * 格式化货币金额
+ * 格式化记账金额（余额 / 额度 / 消费额），符号取 displayCurrencySymbol。
+ * 金额很小（0 < 金额 < 0.01）时保留 6 位小数，其余保留 2 位。
  * @param amount 金额
- * @param currency 货币代码，默认 USD
  * @returns 格式化后的字符串，如 "$1.25"
  */
-export function formatCurrency(amount: number | null | undefined, currency: string = 'USD'): string {
-  if (amount === null || amount === undefined) return '$0.00'
-
-  const locale = getLocale()
-
-  // For very small amounts, show more decimals
-  const fractionDigits = amount > 0 && amount < 0.01 ? 6 : 2
-
-  return new Intl.NumberFormat(locale, {
-    style: 'currency',
-    currency: currency,
+export function formatCurrency(amount: number | null | undefined): string {
+  const value = typeof amount === 'number' && Number.isFinite(amount) ? amount : 0
+  const fractionDigits = value > 0 && value < 0.01 ? 6 : 2
+  const formatted = new Intl.NumberFormat(getLocale(), {
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits
-  }).format(amount)
+  }).format(Math.abs(value))
+  return `${value < 0 ? '-' : ''}${displayCurrencySymbol.value}${formatted}`
 }
 
 /**

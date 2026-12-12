@@ -235,6 +235,8 @@ export interface PublicSettings {
   site_name: string
   site_logo: string
   site_subtitle: string
+  /** 余额/额度等记账金额的展示货币符号，后台站点设置可配，默认 $。 */
+  display_currency_symbol?: string
   api_base_url: string
   contact_info: string
   doc_url: string

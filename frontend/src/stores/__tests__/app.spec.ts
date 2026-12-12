@@ -3,6 +3,7 @@ import { setActivePinia, createPinia } from 'pinia'
 import { useAppStore } from '@/stores/app'
 import { getPublicSettings } from '@/api/auth'
 import type { PublicSettings } from '@/types'
+import { displayCurrencySymbol, setDisplayCurrencySymbol } from '@/utils/currencyDisplay'
 
 function createDeferred<T>() {
   let resolve!: (value: T | PromiseLike<T>) => void
@@ -415,6 +416,19 @@ describe('useAppStore', () => {
       expect(store.siteLogo).toBe('/logo.png')
       expect(store.siteVersion).toBe('1.0.0')
       expect(store.publicSettingsLoaded).toBe(true)
+    })
+
+    it('应用公开设置里的展示货币符号', async () => {
+      vi.mocked(getPublicSettings).mockResolvedValue(
+        createPublicSettings({ display_currency_symbol: '¥' })
+      )
+      setDisplayCurrencySymbol('$')
+
+      const store = useAppStore()
+      await store.fetchPublicSettings()
+
+      expect(displayCurrencySymbol.value).toBe('¥')
+      setDisplayCurrencySymbol('$')
     })
 
     it('无注入配置时返回 false', () => {

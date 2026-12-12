@@ -6415,6 +6415,25 @@
                 </div>
               </div>
 
+              <!-- 展示货币符号 -->
+              <div>
+                <label
+                  class="mb-2 block text-sm font-medium text-gray-700 dark:text-gray-300"
+                >
+                  {{ t("admin.settings.site.displayCurrencySymbol") }}
+                </label>
+                <input
+                  v-model="form.display_currency_symbol"
+                  type="text"
+                  class="input font-mono"
+                  maxlength="8"
+                  :placeholder="t('admin.settings.site.displayCurrencySymbolPlaceholder')"
+                />
+                <p class="mt-1.5 text-xs text-gray-500 dark:text-gray-400">
+                  {{ t("admin.settings.site.displayCurrencySymbolHint") }}
+                </p>
+              </div>
+
               <!-- API Base URL -->
               <div>
                 <label
@@ -9776,6 +9795,7 @@ const form = reactive<SettingsForm>({
   site_name: "Sub2API",
   site_logo: "",
   site_subtitle: "Subscription to API Conversion Platform",
+  display_currency_symbol: "$",
   api_base_url: "",
   contact_info: "",
   doc_url: "",
@@ -11483,6 +11503,7 @@ async function saveSettings() {
       site_name: form.site_name,
       site_logo: form.site_logo,
       site_subtitle: form.site_subtitle,
+      display_currency_symbol: form.display_currency_symbol,
       api_base_url: form.api_base_url,
       contact_info: form.contact_info,
       doc_url: form.doc_url,

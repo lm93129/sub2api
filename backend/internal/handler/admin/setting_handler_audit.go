@@ -326,6 +326,9 @@ func diffSettings(before *service.SystemSettings, after *service.SystemSettings,
 	if before.SiteSubtitle != after.SiteSubtitle {
 		changed = append(changed, "site_subtitle")
 	}
+	if before.DisplayCurrencySymbol != after.DisplayCurrencySymbol {
+		changed = append(changed, "display_currency_symbol")
+	}
 	if before.APIBaseURL != after.APIBaseURL {
 		changed = append(changed, "api_base_url")
 	}
