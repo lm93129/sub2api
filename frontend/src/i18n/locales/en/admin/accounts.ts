@@ -1718,6 +1718,11 @@ export default {
       selectTestModel: 'Select Test Model',
       testModel: 'Test model',
       testPrompt: 'Prompt: "hi"',
+      customTestPrompt: 'Custom prompt',
+      customTestPromptPlaceholder: 'Example: Introduce yourself in one sentence.',
+      customTestPromptReset: 'Restore default',
+      customTestPromptHint:
+        'Leave empty to use the built-in default prompt; up to {max} characters. Saved in this browser only.',
       imagePromptLabel: 'Image prompt',
       imagePromptPlaceholder: 'Example: Generate an orange cat astronaut sticker in pixel-art style on a solid background.',
       imagePromptDefault: 'Generate a cute orange cat astronaut sticker on a clean pastel background.',

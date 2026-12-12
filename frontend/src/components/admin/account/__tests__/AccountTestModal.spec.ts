@@ -220,4 +220,55 @@ describe('AccountTestModal', () => {
       mode: 'compact'
     })
   })
+
+  it('常规请求模式可自定义提示词并只记住在本浏览器', async () => {
+    const storedKey = 'sub2api:admin:account-test:custom-prompt'
+    getAvailableModels.mockResolvedValue([
+      { id: 'gpt-6.3-astra', display_name: 'GPT-6.3 Astra' }
+    ])
+    const setItem = vi.fn()
+    Object.defineProperty(globalThis, 'localStorage', {
+      value: {
+        getItem: vi.fn((key: string) => {
+          if (key === 'auth_token') return 'test-token'
+          if (key === storedKey) return '上次保存的提示词'
+          return null
+        }),
+        setItem,
+        removeItem: vi.fn(),
+        clear: vi.fn()
+      },
+      configurable: true
+    })
+    global.fetch = vi.fn().mockResolvedValue(
+      createStreamResponse(['data: {"type":"test_complete","success":true}\n'])
+    ) as any
+
+    const wrapper = mountModal({
+      id: 7,
+      name: 'OpenAI Compat',
+      platform: 'openai',
+      type: 'apikey',
+      status: 'active'
+    })
+    await wrapper.setProps({ show: true })
+    await flushPromises()
+
+    const customInput = wrapper.find('textarea.custom-prompt-input')
+    expect(customInput.exists()).toBe(true)
+    expect((customInput.element as HTMLTextAreaElement).value).toBe('上次保存的提示词')
+
+    await customInput.setValue('请只回复 OK')
+    expect(setItem).toHaveBeenCalledWith(storedKey, '请只回复 OK')
+
+    await (wrapper.vm as any).startTest()
+    await flushPromises()
+
+    expect(global.fetch).toHaveBeenCalledTimes(1)
+    const [, request] = (global.fetch as any).mock.calls[0]
+    expect(JSON.parse(request.body)).toMatchObject({
+      model_id: 'gpt-6.3-astra',
+      prompt: '请只回复 OK'
+    })
+  })
 })

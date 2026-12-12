@@ -98,6 +98,36 @@
         {{ promptInputHint }}
       </p>
 
+      <div v-if="showsCustomPrompt" class="space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
+            {{ t('admin.accounts.customTestPrompt') }}
+          </label>
+          <div class="flex items-center gap-3 text-xs text-gray-500 dark:text-gray-400">
+            <span>{{ customPromptLength }} / {{ customPromptMaxLength }}</span>
+            <button
+              type="button"
+              class="text-primary-600 transition-colors hover:text-primary-700 disabled:cursor-not-allowed disabled:opacity-50 dark:text-primary-400 dark:hover:text-primary-300"
+              :disabled="status === 'connecting' || !customPrompt"
+              @click="resetCustomPrompt"
+            >
+              {{ t('admin.accounts.customTestPromptReset') }}
+            </button>
+          </div>
+        </div>
+        <textarea
+          v-model="customPrompt"
+          class="input custom-prompt-input w-full resize-y font-mono text-sm"
+          :maxlength="customPromptMaxLength"
+          :disabled="status === 'connecting'"
+          :placeholder="t('admin.accounts.customTestPromptPlaceholder')"
+          rows="4"
+        ></textarea>
+        <p class="text-xs text-gray-500 dark:text-gray-400">
+          {{ t('admin.accounts.customTestPromptHint', { max: customPromptMaxLength }) }}
+        </p>
+      </div>
+
       <!-- Optional media uploads for real generation / transcription -->
       <div v-if="supportsImageUpload" class="space-y-1.5">
         <label class="text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -377,6 +407,10 @@ import { ADMIN_UI_REQUEST_HEADER } from '@/api/adminUIRequest'
 import { adminAPI } from '@/api/admin'
 import type { Account, ClaudeModel } from '@/types'
 
+// 自定义测试提示词：留空时后端回退默认 "hi"，只保存在本浏览器。
+const customPromptMaxLength = 8192
+const customPromptStorageKey = 'sub2api:admin:account-test:custom-prompt'
+
 const { t } = useI18n()
 const { copyToClipboard } = useClipboard()
 
@@ -407,6 +441,7 @@ const errorMessage = ref('')
 const availableModels = ref<ClaudeModel[]>([])
 const selectedModelId = ref('')
 const testPrompt = ref('')
+const customPrompt = ref('')
 const loadingModels = ref(false)
 let abortController: AbortController | null = null
 const generatedImages = ref<PreviewMedia[]>([])
@@ -506,6 +541,41 @@ const supportsPromptInput = computed(() => {
     grokTestMode.value === 'search' ||
     grokTestMode.value === 'tts'
   )
+})
+
+// 文本测试模式允许自定义提示词：生图有独立输入框，Grok 文本走固定配额探针，
+// OpenAI compact 模式探测的是原生压缩能力（载荷固定），三者都不显示。
+const showsCustomPrompt = computed(() => {
+  if (isGrokAccount.value || supportsImageTest.value) return false
+  if (isOpenAIAccount.value && testMode.value === 'compact') return false
+  return true
+})
+
+const customPromptLength = computed(() => customPrompt.value.length)
+
+const loadStoredCustomPrompt = () => {
+  try {
+    const stored = globalThis.localStorage?.getItem(customPromptStorageKey) || ''
+    customPrompt.value = stored.slice(0, customPromptMaxLength)
+  } catch {
+    customPrompt.value = ''
+  }
+}
+
+const resetCustomPrompt = () => {
+  customPrompt.value = ''
+}
+
+watch(customPrompt, (value) => {
+  try {
+    if (value) {
+      globalThis.localStorage?.setItem(customPromptStorageKey, value)
+    } else {
+      globalThis.localStorage?.removeItem(customPromptStorageKey)
+    }
+  } catch {
+    // 浏览器禁用存储时忽略：提示词仍在本次页面内生效
+  }
 })
 
 const supportsImageUpload = computed(
@@ -670,6 +740,9 @@ const testModeSummary = computed(() => {
     }
   }
   if (supportsImageTest.value) return t('admin.accounts.imageTestMode')
+  if (showsCustomPrompt.value && customPrompt.value.trim()) {
+    return t('admin.accounts.customTestPrompt')
+  }
   return t('admin.accounts.testPrompt')
 })
 
@@ -738,6 +811,7 @@ watch(
   async (newVal) => {
     if (newVal && props.account) {
       testPrompt.value = ''
+      loadStoredCustomPrompt()
       testMode.value = 'default'
       grokTestMode.value = 'text'
       resetState()
@@ -852,7 +926,11 @@ const startTest = async () => {
       audio_data_url?: string
     } = {
       model_id: showModelSelect.value ? selectedModelId.value : '',
-      prompt: supportsPromptInput.value ? testPrompt.value.trim() : ''
+      prompt: supportsPromptInput.value
+        ? testPrompt.value.trim()
+        : showsCustomPrompt.value
+          ? customPrompt.value.trim()
+          : ''
     }
     if (isOpenAIAccount.value) {
       requestBody.mode = testMode.value
