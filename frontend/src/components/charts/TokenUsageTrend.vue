@@ -19,6 +19,7 @@
 </template>
 
 <script setup lang="ts">
+import { displayCurrencySymbol } from '@/utils/currencyDisplay'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
@@ -155,7 +156,7 @@ const lineOptions = computed(() => ({
           const dataIndex = tooltipItems[0]?.dataIndex
           if (dataIndex !== undefined && props.trendData[dataIndex]) {
             const data = props.trendData[dataIndex]
-            return `Actual: $${formatCost(data.actual_cost)} | Standard: $${formatCost(data.cost)}`
+            return `Actual: ${displayCurrencySymbol.value}${formatCost(data.actual_cost)} | Standard: ${displayCurrencySymbol.value}${formatCost(data.cost)}`
           }
           return ''
         }

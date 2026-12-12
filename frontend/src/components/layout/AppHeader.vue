@@ -252,6 +252,7 @@
 </template>
 
 <script setup lang="ts">
+import { displayCurrencySymbol } from '@/utils/currencyDisplay'
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -374,8 +375,8 @@ function handleReplayGuide() {
 }
 
 function formatHeaderMoney(value: number) {
-  if (!Number.isFinite(value)) return '$0.00'
-  return `$${value.toFixed(2)}`
+  if (!Number.isFinite(value)) return `${displayCurrencySymbol.value}0.00`
+  return `${displayCurrencySymbol.value}${value.toFixed(2)}`
 }
 
 function handleClickOutside(event: MouseEvent) {

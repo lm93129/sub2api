@@ -107,7 +107,7 @@
                   {{ t('userSubscriptions.daily') }}
                 </span>
                 <span class="text-sm text-gray-500 dark:text-dark-400">
-                  ${{ (subscription.daily_usage_usd || 0).toFixed(2) }} / ${{
+                  {{ displayCurrencySymbol }}{{ (subscription.daily_usage_usd || 0).toFixed(2) }} / {{ displayCurrencySymbol }}{{
                     subscription.group.daily_limit_usd.toFixed(2)
                   }}
                 </span>
@@ -144,7 +144,7 @@
                   {{ t('userSubscriptions.weekly') }}
                 </span>
                 <span class="text-sm text-gray-500 dark:text-dark-400">
-                  ${{ (subscription.weekly_usage_usd || 0).toFixed(2) }} / ${{
+                  {{ displayCurrencySymbol }}{{ (subscription.weekly_usage_usd || 0).toFixed(2) }} / {{ displayCurrencySymbol }}{{
                     subscription.group.weekly_limit_usd.toFixed(2)
                   }}
                 </span>
@@ -185,7 +185,7 @@
                   {{ t('userSubscriptions.monthly') }}
                 </span>
                 <span class="text-sm text-gray-500 dark:text-dark-400">
-                  ${{ (subscription.monthly_usage_usd || 0).toFixed(2) }} / ${{
+                  {{ displayCurrencySymbol }}{{ (subscription.monthly_usage_usd || 0).toFixed(2) }} / {{ displayCurrencySymbol }}{{
                     subscription.group.monthly_limit_usd.toFixed(2)
                   }}
                 </span>
@@ -248,6 +248,7 @@
 </template>
 
 <script setup lang="ts">
+import { displayCurrencySymbol } from '@/utils/currencyDisplay'
 import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
