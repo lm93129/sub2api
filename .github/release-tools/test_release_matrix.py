@@ -147,6 +147,19 @@ class ReleaseMatrixTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'does not match'):
                 release.plan(args)
 
+    def test_plan_accepts_four_segment_patch_release(self):
+        release.VERSION_FILE.write_text('9.8.7.6\n')
+        args = argparse.Namespace(ref='v9.8.7.6', dry_run=False, simple=False, allow_version_mismatch=False)
+        with patch.dict(os.environ, {'GITHUB_OUTPUT': 'outputs'}), patch.object(subprocess, 'check_output', return_value='a' * 40 + '\n'):
+            release.plan(args)
+        output = dict(line.split('=', 1) for line in Path('outputs').read_text().splitlines())
+        self.assertEqual(output['version'], '9.8.7.6')
+        self.assertEqual(release.VERSION_FILE.read_text(), '9.8.7.6\n')
+        self.assertEqual(
+            release.archive_name('9.8.7.6', {'goos': 'linux', 'goarch': 'amd64'}),
+            'sub2api_9.8.7.6_linux_amd64.tar.gz',
+        )
+
     def test_dry_run_plan_resolves_matrix_without_a_new_tag(self):
         with patch.dict(os.environ, {'GITHUB_OUTPUT': 'outputs', 'GITHUB_REPOSITORY_OWNER': 'ExampleOwner'}), patch.object(subprocess, 'check_output', return_value='a' * 40 + '\n'):
             release.plan(argparse.Namespace(ref='feature/matrix', dry_run=True, simple=False))

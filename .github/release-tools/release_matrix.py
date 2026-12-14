@@ -17,7 +17,8 @@ import yaml
 FULL_CONFIG = Path('.goreleaser.yaml')
 SIMPLE_CONFIG = Path('.goreleaser.simple.yaml')
 VERSION_FILE = Path('backend/cmd/server/VERSION')
-VERSION_RE = re.compile(r'\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?')
+# 补丁发布允许四段及以上版本号（如 v0.2.29.1），预发布后缀仍只允许连字符形式。
+VERSION_RE = re.compile(r'\d+\.\d+\.\d+(?:\.\d+)*(?:-[0-9A-Za-z.-]+)?')
 
 
 def config(simple=False):
