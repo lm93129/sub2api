@@ -216,6 +216,21 @@ const routes: RouteRecordRaw[] = [
     }
   },
   {
+    path: '/connect',
+    redirect: '/connect/magpie',
+  },
+  {
+    path: '/connect/:agent',
+    name: 'ConnectGuide',
+    component: () => import('@/views/user/ConnectGuideView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiresAdmin: false,
+      title: 'Connect Guide',
+      titleKey: 'connectGuide.title',
+    },
+  },
+  {
     path: '/batch-image',
     name: 'BatchImageGuide',
     alias: '/docs/batch-image',

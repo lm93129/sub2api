@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest'
 
 const componentPath = resolve(dirname(fileURLToPath(import.meta.url)), '../AppSidebar.vue')
 const componentSource = readFileSync(componentPath, 'utf8')
+const navItemsPath = resolve(dirname(fileURLToPath(import.meta.url)), '../SidebarNavItems.vue')
+const navItemsSource = readFileSync(navItemsPath, 'utf8')
 const stylePath = resolve(dirname(fileURLToPath(import.meta.url)), '../../../style.css')
 const styleSource = readFileSync(stylePath, 'utf8')
 
@@ -42,12 +44,38 @@ describe('AppSidebar scroll position persistence', () => {
   })
 })
 
-describe('AppSidebar collapsible groups', () => {
+describe('SidebarNavItems collapsible groups', () => {
   it('lets the user collapse a group even while a child route is active', () => {
     // The expand state must come from the user's override first, falling back
     // to the active-route heuristic only when the user has not clicked yet.
-    expect(componentSource).toContain('const groupExpandOverrides = ref<Map<string, boolean>>(new Map())')
-    expect(componentSource).not.toContain('expandedGroups.value.has(item.path) || isGroupActive(item)')
+    expect(navItemsSource).toContain('const groupExpandOverrides = ref<Map<string, boolean>>(new Map())')
+    expect(navItemsSource).not.toContain('expandedGroups.value.has(item.path) || isGroupActive(item)')
+  })
+
+  it('renders both plain links and expand-only groups through one component', () => {
+    // 管理员菜单、个人区与用户端共用同一套渲染，避免三处模板各写一份分组逻辑。
+    expect(componentSource.match(/<SidebarNavItems /g)).toHaveLength(3)
+    expect(navItemsSource).toContain('v-if="item.children?.length"')
+    expect(navItemsSource).toContain('item.expandOnly')
+  })
+})
+
+describe('AppSidebar connect guide group', () => {
+  it('adds a collapsible 接入指南 group with the six client entries', () => {
+    expect(componentSource).toContain("label: t('nav.connectGuide')")
+    expect(componentSource).toContain("path: '#group-connect'")
+    expect(componentSource).toContain('expandOnly: true')
+    expect(componentSource).toContain('children: connectGuideNavItems.value')
+    for (const path of ['/connect/cc-switch', '/connect/magpie', '/connect/claude-code', '/connect/codex', '/connect/deepseek-harness', '/connect/pi']) {
+      expect(componentSource).toContain(`path: '${path}'`)
+    }
+  })
+
+  it('hides the CC Switch entry when the deployment disables CCS import', () => {
+    expect(componentSource).toContain(
+      'const flagCcsImportVisible = () => appStore.cachedPublicSettings?.hide_ccs_import_button !== true',
+    )
+    expect(componentSource).toMatch(/path: '\/connect\/cc-switch'[^\n]*featureFlag: flagCcsImportVisible/)
   })
 })
 

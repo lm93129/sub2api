@@ -5,6 +5,7 @@ import common from './common'
 import dashboard from './dashboard'
 import channelMonitorV2 from './channelMonitorV2'
 import batchImage from './batchImage'
+import connectGuide from './connectGuide'
 import invoice from './invoice'
 import admin from './admin'
 import misc from './misc'
@@ -17,6 +18,7 @@ export default {
   ...dashboard,
   ...channelMonitorV2,
   ...batchImage,
+  ...connectGuide,
   ...invoice,
   admin,
   ...misc,
