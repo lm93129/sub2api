@@ -111,6 +111,7 @@ export default {
     copyToClipboard: '复制到剪贴板',
     copied: '已复制！',
     importToCcSwitch: '导入到 CCS',
+    importToMagpie: '导入到 Magpie',
     enable: '启用',
     disable: '禁用',
     nameLabel: '名称',
@@ -283,6 +284,10 @@ export default {
     ipRestrictionEnabled: '已配置 IP 限制',
     ccSwitchNotInstalled:
       'CC-Switch 未安装或协议处理程序未注册。请先安装 CC-Switch 或手动复制 API 密钥。',
+    magpieNotInstalled:
+      'magpie 未安装或协议处理程序未注册。请先安装 magpie（usemagpie.ai）或手动复制 API 密钥。',
+    magpieImportUnavailable:
+      '当前站点地址无法生成 magpie 导入链接，请确认站点使用 https（本机或内网地址可用 http）。',
     ccsClientSelect: {
       title: '选择客户端',
       description: '请选择您要导入到 CC-Switch 的客户端类型：',

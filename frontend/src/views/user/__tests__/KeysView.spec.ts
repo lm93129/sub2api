@@ -300,6 +300,28 @@ describe('user KeysView column settings', () => {
     isCurrentStep.mockReturnValue(false)
   })
 
+  it('imports a key to magpie with every native endpoint', async () => {
+    const wrapper = await mountView()
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+
+    try {
+      await getButtonByText(wrapper, 'keys.importToMagpie').trigger('click')
+      expect(open).toHaveBeenCalledTimes(1)
+
+      const href = open.mock.calls[0][0] as string
+      expect(href.startsWith('magpie://import?')).toBe(true)
+      const params = new URLSearchParams(href.slice('magpie://import?'.length))
+      expect(params.get('chat')).toBe(`${window.location.origin}/v1`)
+      expect(params.get('responses')).toBe(`${window.location.origin}/v1`)
+      expect(params.get('anthropic')).toBe(window.location.origin)
+      expect(params.get('gemini')).toBe(`${window.location.origin}/v1beta`)
+      expect(params.get('key')).toBe(createApiKey().key)
+    } finally {
+      open.mockRestore()
+      wrapper.unmount()
+    }
+  })
+
   it.each([
     { platform: 'openai', choice: 'codexHttp', app: 'codex', webSocket: false },
     { platform: 'openai', choice: 'codexWebSocket', app: 'codex', webSocket: true },

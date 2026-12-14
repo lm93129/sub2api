@@ -420,6 +420,14 @@
                 <Icon name="upload" size="sm" />
                 <span class="text-xs">{{ t('keys.importToCcSwitch') }}</span>
               </button>
+              <!-- Import to Magpie Button -->
+              <button
+                @click="importToMagpie(row)"
+                class="flex flex-col items-center gap-0.5 rounded-lg p-1.5 text-gray-500 transition-colors hover:bg-violet-50 hover:text-violet-600 dark:hover:bg-violet-900/20 dark:hover:text-violet-400"
+              >
+                <Icon name="sparkles" size="sm" />
+                <span class="text-xs">{{ t('keys.importToMagpie') }}</span>
+              </button>
               <!-- Toggle Status Button -->
               <button
                 @click="toggleKeyStatus(row)"
@@ -1239,6 +1247,7 @@ import {
   buildCcSwitchImportDeeplink,
   type CcSwitchClientType
 } from '@/utils/ccswitchImport'
+import { buildMagpieImportDeeplink } from '@/utils/magpieImport'
 
 // Helper to format date for datetime-local input
 const formatDateTimeLocal = (isoDate: string): string => {
@@ -2070,6 +2079,34 @@ const executeCcsImport = (row: ApiKey, clientType: CcSwitchClientType) => {
     }, 100)
   } catch (error) {
     appStore.showError(t('keys.ccSwitchNotInstalled'))
+  }
+}
+
+/**
+ * 导入到 magpie：单个 magpie://import 链接同时声明 OpenAI Chat/Responses、Anthropic 与 Gemini
+ * 原生端点，magpie 侧由用户确认后才会保存密钥。
+ */
+const importToMagpie = (row: ApiKey) => {
+  const baseUrl = publicSettings.value?.api_base_url || window.location.origin
+  const providerName = (publicSettings.value?.site_name || 'sub2api').trim() || 'sub2api'
+
+  const deeplink = buildMagpieImportDeeplink({ baseUrl, providerName, apiKey: row.key })
+  if (!deeplink) {
+    appStore.showError(t('keys.magpieImportUnavailable'))
+    return
+  }
+
+  try {
+    window.open(deeplink, '_self')
+
+    // 与 CCS 导入一致：仍停留在本页说明协议处理程序没有接管
+    setTimeout(() => {
+      if (document.hasFocus()) {
+        appStore.showError(t('keys.magpieNotInstalled'))
+      }
+    }, 100)
+  } catch (error) {
+    appStore.showError(t('keys.magpieNotInstalled'))
   }
 }
 

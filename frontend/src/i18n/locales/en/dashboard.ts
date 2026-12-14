@@ -111,6 +111,7 @@ export default {
     copyToClipboard: 'Copy to clipboard',
     copied: 'Copied!',
     importToCcSwitch: 'Import to CCS',
+    importToMagpie: 'Import to Magpie',
     enable: 'Enable',
     disable: 'Disable',
     nameLabel: 'Name',
@@ -278,6 +279,8 @@ export default {
     ipBlacklistHint: 'One IP or CIDR per line. These IPs will be blocked from using this key.',
     ipRestrictionEnabled: 'IP restriction enabled',
     ccSwitchNotInstalled: 'CC-Switch is not installed or the protocol handler is not registered. Please install CC-Switch first or manually copy the API key.',
+    magpieNotInstalled: 'magpie is not installed or its protocol handler is not registered. Install magpie (usemagpie.ai) first or copy the API key manually.',
+    magpieImportUnavailable: 'This site URL cannot produce a magpie import link. Make sure the site uses https (localhost and private addresses may use http).',
     ccsClientSelect: {
       title: 'Select Client',
       description: 'Please select the client type to import to CC-Switch:',
