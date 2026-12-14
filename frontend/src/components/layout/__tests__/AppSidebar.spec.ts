@@ -11,13 +11,26 @@ const navItemsSource = readFileSync(navItemsPath, 'utf8')
 const stylePath = resolve(dirname(fileURLToPath(import.meta.url)), '../../../style.css')
 const styleSource = readFileSync(stylePath, 'utf8')
 
-describe('AppSidebar custom SVG styles', () => {
+describe('Sidebar item styles', () => {
   it('does not override uploaded SVG fill or stroke colors', () => {
-    expect(componentSource).toContain('.sidebar-svg-icon {')
-    expect(componentSource).toContain('color: currentColor;')
-    expect(componentSource).toContain('display: block;')
-    expect(componentSource).not.toContain('stroke: currentColor;')
-    expect(componentSource).not.toContain('fill: none;')
+    const svgIconBlock = styleSource.match(/\.sidebar-svg-icon \{[\s\S]*?\n {2}\}/)
+    const svgChildBlock = styleSource.match(/\.sidebar-svg-icon svg \{[\s\S]*?\n {2}\}/)
+
+    expect(svgIconBlock).not.toBeNull()
+    expect(svgIconBlock?.[0]).toContain('color: currentColor;')
+    expect(svgIconBlock?.[0]).not.toContain('stroke: currentColor;')
+    expect(svgIconBlock?.[0]).not.toContain('fill: none;')
+    expect(svgChildBlock?.[0]).toContain('display: block;')
+  })
+
+  it('keeps the label and chevron on one row and hides labels when collapsed', () => {
+    // 菜单项渲染在 SidebarNavItems 子组件里，scoped 样式作用不到它的 DOM，
+    // 因此这些类必须留在全局样式表中，否则箭头会掉到文字下一行。
+    expect(styleSource).toMatch(/\.sidebar-label-flex \{[\s\S]*?display: flex;/)
+    expect(styleSource).toMatch(/\.sidebar-label-collapsed \{[\s\S]*?max-width: 0;/)
+    expect(styleSource).toMatch(/\.sidebar-link-collapsed \{[\s\S]*?gap: 0;/)
+    expect(componentSource).not.toContain('.sidebar-label {')
+    expect(componentSource).not.toContain(':deep(svg)')
   })
 })
 

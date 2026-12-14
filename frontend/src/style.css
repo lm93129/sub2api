@@ -577,6 +577,53 @@
     @apply hover:bg-primary-100 dark:hover:bg-primary-900/30;
   }
 
+  /* 收起侧边栏时只剩图标：去掉图标与文字之间的间距 */
+  .sidebar-link-collapsed {
+    gap: 0;
+    padding-left: 0.875rem;
+    padding-right: 0.875rem;
+  }
+
+  /* 菜单文字：超长省略，收放时淡出 */
+  .sidebar-label {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition:
+      max-width 0.2s ease,
+      opacity 0.12s ease,
+      transform 0.12s ease;
+    max-width: 12rem;
+  }
+
+  /* 折叠分组：文字与箭头同一行，箭头贴在该行右侧 */
+  .sidebar-label-flex {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .sidebar-label-collapsed {
+    max-width: 0;
+    opacity: 0;
+    transform: translateX(-4px);
+    pointer-events: none;
+  }
+
+  /* 上传的自定义 SVG 图标：只约束尺寸，不覆盖其自带颜色 */
+  .sidebar-svg-icon {
+    color: currentColor;
+  }
+
+  .sidebar-svg-icon svg {
+    display: block;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
   .sidebar-section {
     @apply mb-6;
   }
