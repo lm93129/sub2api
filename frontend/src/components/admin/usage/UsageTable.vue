@@ -192,6 +192,12 @@
                   <span v-if="(row.cache_creation_12h_tokens ?? 0) > 0" class="inline-flex items-center rounded px-1 py-px text-[10px] font-medium leading-tight bg-orange-100 text-orange-600 ring-1 ring-inset ring-orange-200 dark:bg-orange-500/20 dark:text-orange-400 dark:ring-orange-500/30">12h</span>
                   <span v-if="row.cache_ttl_overridden" :title="t('usage.cacheTtlOverriddenHint')" class="inline-flex items-center rounded px-1 py-px text-[10px] font-medium leading-tight bg-rose-100 text-rose-600 ring-1 ring-inset ring-rose-200 dark:bg-rose-500/20 dark:text-rose-400 dark:ring-rose-500/30 cursor-help">R</span>
                 </div>
+                <span
+                  v-if="cacheHitRate(row) !== null"
+                  data-testid="cache-hit-rate"
+                  :title="t('admin.usage.cacheHitRateTooltip')"
+                  class="inline-flex cursor-help items-center rounded px-1 py-px text-[10px] font-medium leading-tight bg-violet-50 text-violet-600 ring-1 ring-inset ring-violet-200 dark:bg-violet-500/20 dark:text-violet-300 dark:ring-violet-500/30"
+                >{{ t('admin.usage.cacheHitRate', { rate: formatCacheHitRate(row) }) }}</span>
               </div>
               <div v-if="hasImageInputTokens(row)" class="flex items-center gap-2">
                 <div class="inline-flex items-center gap-1">
@@ -650,6 +656,19 @@ const copiedRequestId = ref<string | null>(null)
 const showAccountBilling = props.showAccountBilling
 const showUpstreamEndpoint = props.showUpstreamEndpoint
 const ipGeoBatchLoading = ref(false)
+
+// 缓存率口径与趋势图、渠道监控一致：缓存读取 /（输入 + 缓存读取 + 缓存创建）
+const cacheHitRate = (row: AdminUsageLog): number | null => {
+  const cacheRead = row.cache_read_tokens ?? 0
+  const promptTokens = (row.input_tokens ?? 0) + cacheRead + (row.cache_creation_tokens ?? 0)
+  if (promptTokens <= 0) return null
+  return (cacheRead / promptTokens) * 100
+}
+
+const formatCacheHitRate = (row: AdminUsageLog): string => {
+  const rate = cacheHitRate(row)
+  return rate === null ? '-' : `${rate.toFixed(2)}%`
+}
 
 const showIpGeoToolbar = computed(() => props.columns.some((col) => col.key === 'ip_address'))
 

@@ -544,6 +544,8 @@ export default {
       cacheCreation5mTokens: 'Cache Write',
       cacheCreation1hTokens: 'Cache Write',
       cacheReadTokens: 'Cache Read Tokens',
+      cacheHitRate: 'Cache {rate}',
+      cacheHitRateTooltip: 'Cache rate = cache read tokens ÷ (input tokens + cache read tokens + cache creation tokens)',
       failedToLoad: 'Failed to load usage records',
       billingType: 'Billing Type',
       allBillingTypes: 'All Billing Types',

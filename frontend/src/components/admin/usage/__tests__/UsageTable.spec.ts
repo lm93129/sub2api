@@ -25,10 +25,14 @@ const localizedMessages: Record<'en' | 'zh', Record<string, string>> = {
   en: {
     'admin.usage.longContext': en.usage.longContext,
     'admin.usage.longContextPricingTooltip': en.usage.longContextPricingTooltip,
+    'admin.usage.cacheHitRate': en.usage.cacheHitRate,
+    'admin.usage.cacheHitRateTooltip': en.usage.cacheHitRateTooltip,
   },
   zh: {
     'admin.usage.longContext': zh.usage.longContext,
     'admin.usage.longContextPricingTooltip': zh.usage.longContextPricingTooltip,
+    'admin.usage.cacheHitRate': zh.usage.cacheHitRate,
+    'admin.usage.cacheHitRateTooltip': zh.usage.cacheHitRateTooltip,
   },
 }
 
@@ -96,7 +100,10 @@ vi.mock('vue-i18n', async () => {
   return {
     ...actual,
     useI18n: () => ({
-      t: (key: string) => localizedMessages[locale][key] ?? messages[key] ?? key,
+      t: (key: string, params?: Record<string, string>) => {
+        const raw = localizedMessages[locale][key] ?? messages[key] ?? key
+        return params ? raw.replace(/\{(\w+)\}/g, (_, name: string) => params[name] ?? '') : raw
+      },
     }),
   }
 })
@@ -207,6 +214,47 @@ describe('admin UsageTable tooltip', () => {
     })
     expect(wrapper.findAll('[data-testid="output-tps"]').map(cell => cell.text())).toEqual(['50.0 tok/s', '—', '—'])
     expect(wrapper.text()).toContain('Output TPS')
+  })
+
+  it('shows the computed cache hit rate next to cache tokens', () => {
+    const row = { ...baseImageRow, image_count: 0, billing_mode: 'token', input_tokens: 13113, cache_read_tokens: 860 }
+    const wrapper = mount(UsageTable, {
+      props: { data: [row], loading: false, columns: [] },
+      global: { stubs: { DataTable: DataTableStub, EmptyState: true, Icon: true, Teleport: true } },
+    })
+    try {
+      const badge = wrapper.get('[data-testid="cache-hit-rate"]')
+      expect(badge.text()).toBe('Cache 6.15%')
+      expect(badge.attributes('title')).toContain('cache read tokens')
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
+  it('counts cache creation tokens in the cache hit rate denominator', () => {
+    const row = { ...baseImageRow, image_count: 0, billing_mode: 'token', input_tokens: 13113, cache_read_tokens: 860, cache_creation_tokens: 300 }
+    const wrapper = mount(UsageTable, {
+      props: { data: [row], loading: false, columns: [] },
+      global: { stubs: { DataTable: DataTableStub, EmptyState: true, Icon: true, Teleport: true } },
+    })
+    try {
+      expect(wrapper.get('[data-testid="cache-hit-rate"]').text()).toBe('Cache 6.03%')
+    } finally {
+      wrapper.unmount()
+    }
+  })
+
+  it('omits the cache hit rate badge when a row has no cache tokens', () => {
+    const row = { ...baseImageRow, image_count: 0, billing_mode: 'token', input_tokens: 13113 }
+    const wrapper = mount(UsageTable, {
+      props: { data: [row], loading: false, columns: [] },
+      global: { stubs: { DataTable: DataTableStub, EmptyState: true, Icon: true, Teleport: true } },
+    })
+    try {
+      expect(wrapper.find('[data-testid="cache-hit-rate"]').exists()).toBe(false)
+    } finally {
+      wrapper.unmount()
+    }
   })
 
   beforeEach(() => {

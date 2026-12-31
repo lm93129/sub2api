@@ -541,6 +541,8 @@ export default {
       cacheCreation5mTokens: '缓存创建',
       cacheCreation1hTokens: '缓存创建',
       cacheReadTokens: '缓存读取 Token',
+      cacheHitRate: '缓存 {rate}',
+      cacheHitRateTooltip: '缓存率 = 缓存读取 Token ÷（输入 Token + 缓存读取 Token + 缓存创建 Token）',
       failedToLoad: '加载使用记录失败',
       billingType: '计费类型',
       allBillingTypes: '全部计费类型',
